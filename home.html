@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Home — Social Network Influence Analysis{% endblock %}
+
+{% block content %}
+<!-- ── Hero Section ──────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-bg-animation">
+    <div class="particle" style="--x:10%;--y:20%;--d:6s;--s:1.2"></div>
+    <div class="particle" style="--x:80%;--y:10%;--d:8s;--s:0.8"></div>
+    <div class="particle" style="--x:50%;--y:70%;--d:5s;--s:1.5"></div>
+    <div class="particle" style="--x:30%;--y:50%;--d:7s;--s:1.0"></div>
+    <div class="particle" style="--x:70%;--y:80%;--d:9s;--s:0.6"></div>
+    <div class="particle" style="--x:20%;--y:90%;--d:4s;--s:1.3"></div>
+    <div class="particle" style="--x:90%;--y:40%;--d:6s;--s:0.9"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge animate-fade-up">
+      <i class="bi bi-stars"></i> AI-Powered Graph Analytics
+    </div>
+
+    <h1 class="hero-title animate-fade-up delay-1">
+      Social Network<br />
+      <span class="gradient-text">Influence Analysis</span>
+    </h1>
+
+    <p class="hero-subtitle animate-fade-up delay-2">
+      Discover the most influential nodes in any social network using
+      advanced graph algorithms — PageRank, Betweenness, Closeness &amp;
+      Degree Centrality — visualised in a stunning interactive dashboard.
+    </p>
+
+    <div class="hero-actions animate-fade-up delay-3">
+      <a href="{{ url_for('upload') }}" class="btn-primary-glow">
+        <i class="bi bi-cloud-upload-fill"></i> Upload Dataset
+      </a>
+      <a href="{{ url_for('use_sample') }}" class="btn-outline-glow">
+        <i class="bi bi-play-circle-fill"></i> Try Sample Data
+      </a>
+    </div>
+
+    <!-- Floating stat pills -->
+    <div class="hero-stats animate-fade-up delay-4">
+      <div class="stat-pill">
+        <i class="bi bi-diagram-3-fill"></i>
+        <span>Graph Algorithms</span>
+      </div>
+      <div class="stat-pill">
+        <i class="bi bi-bar-chart-fill"></i>
+        <span>Real-time Analytics</span>
+      </div>
+      <div class="stat-pill">
+        <i class="bi bi-eye-fill"></i>
+        <span>Interactive Viz</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating network preview card -->
+  <div class="hero-visual animate-fade-left delay-2">
+    <div class="glass-card preview-card">
+      <div class="preview-header">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="preview-title">Network Preview</span>
+      </div>
+      <canvas id="heroMiniGraph" width="340" height="220"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Cards ─────────────────────────────────────────────────── -->
+<section class="features-section">
+  <div class="section-header">
+    <h2 class="section-title">Powerful Analysis Features</h2>
+    <p class="section-sub">Everything you need to understand network influence</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card animate-fade-up">
+      <div class="feature-icon" style="--c:#6366f1">
+        <i class="bi bi-diagram-3-fill"></i>
+      </div>
+      <h3>PageRank Algorithm</h3>
+      <p>Google's original algorithm adapted for social networks. Identifies nodes with the most authoritative connections.</p>
+    </div>
+
+    <div class="feature-card animate-fade-up delay-1">
+      <div class="feature-icon" style="--c:#06b6d4">
+        <i class="bi bi-arrows-fullscreen"></i>
+      </div>
+      <h3>Betweenness Centrality</h3>
+      <p>Finds bridge nodes that control information flow between different parts of the network.</p>
+    </div>
+
+    <div class="feature-card animate-fade-up delay-2">
+      <div class="feature-icon" style="--c:#10b981">
+        <i class="bi bi-bullseye"></i>
+      </div>
+      <h3>Closeness Centrality</h3>
+      <p>Measures how quickly a node can reach all others — ideal for identifying efficient spreaders.</p>
+    </div>
+
+    <div class="feature-card animate-fade-up delay-3">
+      <div class="feature-icon" style="--c:#f59e0b">
+        <i class="bi bi-node-plus-fill"></i>
+      </div>
+      <h3>Degree Centrality</h3>
+      <p>Simple yet powerful — counts direct connections to rank the most connected nodes instantly.</p>
+    </div>
+
+    <div class="feature-card animate-fade-up delay-4">
+      <div class="feature-icon" style="--c:#ec4899">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+      <h3>Composite Score</h3>
+      <p>Weighted combination of all four metrics for a holistic influence ranking you can trust.</p>
+    </div>
+
+    <div class="feature-card animate-fade-up delay-5">
+      <div class="feature-icon" style="--c:#8b5cf6">
+        <i class="bi bi-eye-fill"></i>
+      </div>
+      <h3>Interactive Graph</h3>
+      <p>Force-directed D3.js visualisation — zoom, pan, hover, and explore your network live.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Algorithm Section ─────────────────────────────────────────────── -->
+<section class="algo-section">
+  <div class="section-header">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Three simple steps to uncover network influence</p>
+  </div>
+
+  <div class="steps-row">
+    <div class="step-card">
+      <div class="step-number">01</div>
+      <div class="step-icon"><i class="bi bi-cloud-upload-fill"></i></div>
+      <h4>Upload CSV</h4>
+      <p>Provide an edge-list CSV with <code>source</code> and <code>target</code> columns.</p>
+    </div>
+    <div class="step-arrow"><i class="bi bi-arrow-right"></i></div>
+    <div class="step-card">
+      <div class="step-number">02</div>
+      <div class="step-icon"><i class="bi bi-cpu-fill"></i></div>
+      <h4>Run Analysis</h4>
+      <p>NetworkX computes all four centrality algorithms in seconds.</p>
+    </div>
+    <div class="step-arrow"><i class="bi bi-arrow-right"></i></div>
+    <div class="step-card">
+      <div class="step-number">03</div>
+      <div class="step-icon"><i class="bi bi-bar-chart-fill"></i></div>
+      <h4>Explore Results</h4>
+      <p>Interactive charts, rankings, and a live network graph on your dashboard.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

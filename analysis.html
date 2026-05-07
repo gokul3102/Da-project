@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Analysis Results — SNIA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-graph-up-arrow"></i> Analysis Results</h1>
+  <p class="page-sub">Detailed influence metrics for your social network</p>
+</div>
+
+{% if results %}
+
+<!-- ── Summary Banner ────────────────────────────────────────────────── -->
+<div class="summary-banner animate-fade-up">
+  <div class="summary-item">
+    <i class="bi bi-people-fill"></i>
+    <div>
+      <strong>{{ results.num_nodes }}</strong>
+      <span>Nodes</span>
+    </div>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item">
+    <i class="bi bi-share-fill"></i>
+    <div>
+      <strong>{{ results.num_edges }}</strong>
+      <span>Edges</span>
+    </div>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item">
+    <i class="bi bi-trophy-fill"></i>
+    <div>
+      <strong>{{ results.most_influential }}</strong>
+      <span>Top Influencer</span>
+    </div>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item">
+    <i class="bi bi-grid-3x3-gap-fill"></i>
+    <div>
+      <strong>{{ results.num_components }}</strong>
+      <span>Components</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Algorithm Cards ───────────────────────────────────────────────── -->
+<div class="algo-cards-grid">
+  {% set top = results.top10[0] %}
+
+  <div class="algo-card animate-fade-up" style="--c:#6366f1">
+    <div class="algo-icon"><i class="bi bi-diagram-3-fill"></i></div>
+    <div class="algo-name">PageRank</div>
+    <div class="algo-top-node">{{ top.node }}</div>
+    <div class="algo-score">{{ top.pagerank }}</div>
+    <div class="algo-desc">Authority-based influence via link structure</div>
+  </div>
+
+  <div class="algo-card animate-fade-up delay-1" style="--c:#06b6d4">
+    <div class="algo-icon"><i class="bi bi-arrows-fullscreen"></i></div>
+    <div class="algo-name">Betweenness</div>
+    <div class="algo-top-node">{{ top.node }}</div>
+    <div class="algo-score">{{ top.betweenness }}</div>
+    <div class="algo-desc">Bridge nodes controlling information flow</div>
+  </div>
+
+  <div class="algo-card animate-fade-up delay-2" style="--c:#10b981">
+    <div class="algo-icon"><i class="bi bi-bullseye"></i></div>
+    <div class="algo-name">Closeness</div>
+    <div class="algo-top-node">{{ top.node }}</div>
+    <div class="algo-score">{{ top.closeness }}</div>
+    <div class="algo-desc">Fastest spreaders in the network</div>
+  </div>
+
+  <div class="algo-card animate-fade-up delay-3" style="--c:#f59e0b">
+    <div class="algo-icon"><i class="bi bi-node-plus-fill"></i></div>
+    <div class="algo-name">Degree</div>
+    <div class="algo-top-node">{{ top.node }}</div>
+    <div class="algo-score">{{ top.degree }}</div>
+    <div class="algo-desc">Most directly connected nodes</div>
+  </div>
+</div>
+
+<!-- ── Radar Chart ───────────────────────────────────────────────────── -->
+<div class="charts-row">
+  <div class="glass-card chart-card animate-fade-up">
+    <div class="card-header-custom">
+      <h5><i class="bi bi-reception-4"></i> Influence Radar — Top 5 Nodes</h5>
+    </div>
+    <canvas id="radarChart" height="300"></canvas>
+  </div>
+
+  <div class="glass-card chart-card animate-fade-up delay-1">
+    <div class="card-header-custom">
+      <h5><i class="bi bi-bar-chart-steps"></i> Score Breakdown — Top 10</h5>
+    </div>
+    <canvas id="stackedChart" height="300"></canvas>
+  </div>
+</div>
+
+<!-- ── Detailed Results Table ────────────────────────────────────────── -->
+<div class="glass-card animate-fade-up">
+  <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h5><i class="bi bi-table"></i> Detailed Influence Rankings</h5>
+    <div class="filter-row">
+      <select id="sortSelect" class="glass-select">
+        <option value="composite">Sort: Composite</option>
+        <option value="pagerank">Sort: PageRank</option>
+        <option value="betweenness">Sort: Betweenness</option>
+        <option value="closeness">Sort: Closeness</option>
+        <option value="degree">Sort: Degree</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="influence-table" id="analysisTable">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Node</th>
+          <th>Composite ▼</th>
+          <th>PageRank</th>
+          <th>Betweenness</th>
+          <th>Closeness</th>
+          <th>Degree</th>
+          <th>Connections</th>
+          <th>Influence Level</th>
+        </tr>
+      </thead>
+      <tbody id="analysisTableBody">
+        {% for row in results.top10 %}
+        <tr class="table-row-animate">
+          <td>
+            {% if row.rank == 1 %}<span class="rank-badge gold">🥇 1</span>
+            {% elif row.rank == 2 %}<span class="rank-badge silver">🥈 2</span>
+            {% elif row.rank == 3 %}<span class="rank-badge bronze">🥉 3</span>
+            {% else %}<span class="rank-num">{{ row.rank }}</span>{% endif %}
+          </td>
+          <td><span class="node-name">{{ row.node }}</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar" style="width:{{ (row.composite / results.top_score * 100)|round(1) }}%"></div>
+              <span>{{ row.composite }}</span>
+            </div>
+          </td>
+          <td><span class="metric-badge pr">{{ row.pagerank }}</span></td>
+          <td><span class="metric-badge bet">{{ row.betweenness }}</span></td>
+          <td><span class="metric-badge clo">{{ row.closeness }}</span></td>
+          <td><span class="metric-badge deg">{{ row.degree }}</span></td>
+          <td><span class="conn-count">{{ row.connections }}</span></td>
+          <td>
+            {% if row.rank <= 3 %}
+              <span class="influence-badge high">High</span>
+            {% elif row.rank <= 6 %}
+              <span class="influence-badge medium">Medium</span>
+            {% else %}
+              <span class="influence-badge low">Low</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Action Buttons ────────────────────────────────────────────────── -->
+<div class="action-row animate-fade-up">
+  <a href="{{ url_for('dashboard') }}" class="btn-primary-glow">
+    <i class="bi bi-speedometer2"></i> View Full Dashboard
+  </a>
+  <a href="{{ url_for('upload') }}" class="btn-outline-glow">
+    <i class="bi bi-cloud-upload-fill"></i> Upload New Dataset
+  </a>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-graph-up-arrow"></i>
+  <h3>No Analysis Data</h3>
+  <p>Please upload a dataset first.</p>
+  <a href="{{ url_for('upload') }}" class="btn-primary-glow">
+    <i class="bi bi-cloud-upload-fill"></i> Upload Dataset
+  </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if results %}
+<script>
+  const CHART_DATA = {
+    labels:      {{ results.chart_labels | safe }},
+    scores:      {{ results.chart_scores | safe }},
+    pagerank:    {{ results.chart_pagerank | safe }},
+    degree:      {{ results.chart_degree | safe }},
+    betweenness: {{ results.chart_betweenness | safe }},
+    closeness:   {{ results.chart_closeness | safe }},
+  };
+  const TOP10 = {{ results.top10 | tojson | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endif %}
+{% endblock %}

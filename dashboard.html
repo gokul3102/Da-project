@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SNIA{% endblock %}
+
+{% block content %}
+{% if results %}
+
+<!-- ── Page Header ───────────────────────────────────────────────────── -->
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-speedometer2"></i> Analytics Dashboard</h1>
+  <p class="page-sub">Real-time social network influence metrics</p>
+</div>
+
+<!-- ── KPI Stat Cards ────────────────────────────────────────────────── -->
+<div class="stats-grid">
+  <div class="stat-card animate-fade-up" style="--accent:#6366f1">
+    <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+    <div class="stat-body">
+      <div class="stat-value counter" data-target="{{ results.num_nodes }}">0</div>
+      <div class="stat-label">Total Nodes</div>
+    </div>
+    <div class="stat-glow"></div>
+  </div>
+
+  <div class="stat-card animate-fade-up delay-1" style="--accent:#06b6d4">
+    <div class="stat-icon"><i class="bi bi-share-fill"></i></div>
+    <div class="stat-body">
+      <div class="stat-value counter" data-target="{{ results.num_edges }}">0</div>
+      <div class="stat-label">Total Connections</div>
+    </div>
+    <div class="stat-glow"></div>
+  </div>
+
+  <div class="stat-card animate-fade-up delay-2" style="--accent:#10b981">
+    <div class="stat-icon"><i class="bi bi-trophy-fill"></i></div>
+    <div class="stat-body">
+      <div class="stat-value text-truncate" style="font-size:1.4rem">{{ results.most_influential }}</div>
+      <div class="stat-label">Most Influential</div>
+    </div>
+    <div class="stat-glow"></div>
+  </div>
+
+  <div class="stat-card animate-fade-up delay-3" style="--accent:#f59e0b">
+    <div class="stat-icon"><i class="bi bi-star-fill"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ results.top_score }}</div>
+      <div class="stat-label">Top Influence Score</div>
+    </div>
+    <div class="stat-glow"></div>
+  </div>
+
+  <div class="stat-card animate-fade-up delay-4" style="--accent:#ec4899">
+    <div class="stat-icon"><i class="bi bi-diagram-2-fill"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ results.avg_degree }}</div>
+      <div class="stat-label">Avg Degree</div>
+    </div>
+    <div class="stat-glow"></div>
+  </div>
+
+  <div class="stat-card animate-fade-up delay-5" style="--accent:#8b5cf6">
+    <div class="stat-icon"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+    <div class="stat-body">
+      <div class="stat-value">{{ results.density }}</div>
+      <div class="stat-label">Network Density</div>
+    </div>
+    <div class="stat-glow"></div>
+  </div>
+</div>
+
+<!-- ── Charts Row ────────────────────────────────────────────────────── -->
+<div class="charts-row">
+  <!-- Composite Score Bar Chart -->
+  <div class="glass-card chart-card animate-fade-up">
+    <div class="card-header-custom">
+      <h5><i class="bi bi-bar-chart-fill"></i> Composite Influence Score — Top 15</h5>
+    </div>
+    <canvas id="compositeChart" height="260"></canvas>
+  </div>
+
+  <!-- PageRank Doughnut -->
+  <div class="glass-card chart-card animate-fade-up delay-1">
+    <div class="card-header-custom">
+      <h5><i class="bi bi-pie-chart-fill"></i> PageRank Distribution — Top 10</h5>
+    </div>
+    <canvas id="pagerankChart" height="260"></canvas>
+  </div>
+</div>
+
+<!-- ── Centrality Comparison Chart ──────────────────────────────────── -->
+<div class="glass-card animate-fade-up">
+  <div class="card-header-custom">
+    <h5><i class="bi bi-graph-up"></i> Centrality Metrics Comparison — Top 15</h5>
+  </div>
+  <canvas id="centralityChart" height="200"></canvas>
+</div>
+
+<!-- ── Interactive Network Graph ─────────────────────────────────────── -->
+<div class="glass-card animate-fade-up">
+  <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h5><i class="bi bi-diagram-3-fill"></i> Interactive Network Graph</h5>
+    <div class="graph-controls">
+      <button class="btn-ctrl" id="btnZoomIn"><i class="bi bi-zoom-in"></i></button>
+      <button class="btn-ctrl" id="btnZoomOut"><i class="bi bi-zoom-out"></i></button>
+      <button class="btn-ctrl" id="btnReset"><i class="bi bi-arrow-counterclockwise"></i></button>
+    </div>
+  </div>
+  <div id="networkGraph"></div>
+  <div class="graph-legend">
+    <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>High Influence</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#6366f1"></span>Medium Influence</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#374151"></span>Low Influence</span>
+  </div>
+</div>
+
+<!-- ── Top 10 Table ──────────────────────────────────────────────────── -->
+<div class="glass-card animate-fade-up">
+  <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h5><i class="bi bi-list-ol"></i> Top 10 Influential Users</h5>
+    <!-- Search -->
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" id="nodeSearch" placeholder="Search node..." />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="influence-table" id="influenceTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Node</th>
+          <th>Composite Score</th>
+          <th>PageRank</th>
+          <th>Degree</th>
+          <th>Betweenness</th>
+          <th>Closeness</th>
+          <th>Connections</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in results.top10 %}
+        <tr class="table-row-animate">
+          <td>
+            {% if row.rank == 1 %}<span class="rank-badge gold">🥇</span>
+            {% elif row.rank == 2 %}<span class="rank-badge silver">🥈</span>
+            {% elif row.rank == 3 %}<span class="rank-badge bronze">🥉</span>
+            {% else %}<span class="rank-num">{{ row.rank }}</span>{% endif %}
+          </td>
+          <td><span class="node-name">{{ row.node }}</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar" style="width:{{ (row.composite / results.top_score * 100)|round(1) }}%"></div>
+              <span>{{ row.composite }}</span>
+            </div>
+          </td>
+          <td><span class="metric-badge pr">{{ row.pagerank }}</span></td>
+          <td><span class="metric-badge deg">{{ row.degree }}</span></td>
+          <td><span class="metric-badge bet">{{ row.betweenness }}</span></td>
+          <td><span class="metric-badge clo">{{ row.closeness }}</span></td>
+          <td><span class="conn-count">{{ row.connections }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── Search Results Panel ──────────────────────────────────────────── -->
+<div class="glass-card animate-fade-up" id="searchResults" style="display:none">
+  <div class="card-header-custom">
+    <h5><i class="bi bi-search"></i> Search Results</h5>
+  </div>
+  <div id="searchResultsBody"></div>
+</div>
+
+{% else %}
+<!-- No data state -->
+<div class="empty-state">
+  <i class="bi bi-diagram-3"></i>
+  <h3>No Dataset Loaded</h3>
+  <p>Upload a CSV or load the sample dataset to see your dashboard.</p>
+  <div class="d-flex gap-3 justify-content-center flex-wrap">
+    <a href="{{ url_for('upload') }}" class="btn-primary-glow">
+      <i class="bi bi-cloud-upload-fill"></i> Upload Dataset
+    </a>
+    <a href="{{ url_for('use_sample') }}" class="btn-outline-glow">
+      <i class="bi bi-play-circle-fill"></i> Load Sample
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if results %}
+<script>
+  // Pass server-side data to JS
+  const CHART_DATA = {
+    labels:      {{ results.chart_labels | safe }},
+    scores:      {{ results.chart_scores | safe }},
+    pagerank:    {{ results.chart_pagerank | safe }},
+    degree:      {{ results.chart_degree | safe }},
+    betweenness: {{ results.chart_betweenness | safe }},
+    closeness:   {{ results.chart_closeness | safe }},
+  };
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
+{% endblock %}

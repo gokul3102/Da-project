@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Upload Dataset — SNIA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title"><i class="bi bi-cloud-upload-fill"></i> Upload Dataset</h1>
+  <p class="page-sub">Upload your social network edge-list CSV to begin analysis</p>
+</div>
+
+<div class="upload-container">
+
+  <!-- ── Error Alert ──────────────────────────────────────────────── -->
+  {% if error %}
+  <div class="alert-glass alert-danger animate-fade-up">
+    <i class="bi bi-exclamation-triangle-fill"></i> {{ error }}
+  </div>
+  {% endif %}
+
+  <!-- ── Upload Card ──────────────────────────────────────────────── -->
+  <div class="glass-card upload-card animate-fade-up">
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">
+          <i class="bi bi-file-earmark-spreadsheet-fill"></i>
+        </div>
+        <h3 class="drop-title">Drop your CSV file here</h3>
+        <p class="drop-sub">or click to browse files</p>
+        <input type="file" name="file" id="fileInput" accept=".csv" hidden />
+        <button type="button" class="btn-browse" onclick="document.getElementById('fileInput').click()">
+          <i class="bi bi-folder2-open"></i> Browse Files
+        </button>
+        <div class="file-info" id="fileInfo" style="display:none">
+          <i class="bi bi-check-circle-fill text-success"></i>
+          <span id="fileName"></span>
+        </div>
+      </div>
+
+      <div class="upload-actions">
+        <button type="submit" class="btn-primary-glow" id="uploadBtn" disabled>
+          <i class="bi bi-cpu-fill"></i> Analyse Network
+        </button>
+        <a href="{{ url_for('use_sample') }}" class="btn-outline-glow">
+          <i class="bi bi-play-circle-fill"></i> Use Sample Data
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- ── Format Guide ─────────────────────────────────────────────── -->
+  <div class="glass-card format-card animate-fade-up delay-1">
+    <h4><i class="bi bi-info-circle-fill"></i> Expected CSV Format</h4>
+    <p>Your CSV must contain exactly two columns: <code>source</code> and <code>target</code>.</p>
+
+    <div class="csv-preview">
+      <div class="csv-header">
+        <span>source</span><span>target</span>
+      </div>
+      <div class="csv-row"><span>Alice</span><span>Bob</span></div>
+      <div class="csv-row"><span>Alice</span><span>Charlie</span></div>
+      <div class="csv-row"><span>Bob</span><span>David</span></div>
+      <div class="csv-row"><span>Charlie</span><span>David</span></div>
+      <div class="csv-row muted"><span>...</span><span>...</span></div>
+    </div>
+
+    <ul class="format-tips">
+      <li><i class="bi bi-check2"></i> Each row represents a directed edge (follower → followed)</li>
+      <li><i class="bi bi-check2"></i> Node IDs can be names, numbers, or any string</li>
+      <li><i class="bi bi-check2"></i> Self-loops are automatically removed</li>
+      <li><i class="bi bi-check2"></i> Duplicate edges are handled gracefully</li>
+    </ul>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}
